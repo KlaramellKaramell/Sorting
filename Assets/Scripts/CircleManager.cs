@@ -23,7 +23,7 @@ public class CircleManager : MonoBehaviour
             circles[i].UpdateDistance(patientZero);
         }
         double start = Time.realtimeSinceStartupAsDouble;
-        Algorithm.InsertSort(circles);
+        Algorithm.StartAlgorithm(circles);
         double end = Time.realtimeSinceStartupAsDouble;
         double duration = (end - start) * 1000;
         if (spawnTime < 5) return;

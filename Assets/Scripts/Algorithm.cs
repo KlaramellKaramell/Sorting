@@ -50,21 +50,9 @@ public class Algorithm : MonoBehaviour
             }
             startIndex++;
         }
-        
-        /*
-        int currentIndex = startIndex;
-        while (currentIndex < pivotIndex)
-        {
-            if (circles[currentIndex].distance < circles[pivotIndex].distance)
-            {
-                switchIndex++;
-                (circles[switchIndex], circles[currentIndex]) = (circles[currentIndex], circles[switchIndex]);
-            }
-            currentIndex++;
-        }
-        */
-        (circles[switchIndex+1], circles[pivotIndex]) = (circles[pivotIndex], circles[switchIndex+1]);
-        return switchIndex + 1;
+        switchIndex++;
+        (circles[switchIndex], circles[pivotIndex]) = (circles[pivotIndex], circles[switchIndex]);
+        return switchIndex;
     }
 
     private static void ChangeColor(List<CircleMovement> circles)

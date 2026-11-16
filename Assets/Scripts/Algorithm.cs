@@ -34,29 +34,35 @@ public class Algorithm : MonoBehaviour
             QuickSort(circles, low, pivotIndex-1);
             low = pivotIndex + 1;
         }
-        
-        /* 
-        if (low > high) return;
-        int pivotIndex = Partition(circles, low, high);
-        QuickSort(circles, low, pivotIndex - 1);
-        QuickSort(circles, pivotIndex + 1, high);
-        */
     }
 
 
     private static int Partition(List<CircleMovement> circles, int startIndex, int pivotIndex)
     {
-        float pivotValue = circles[pivotIndex].distance;
         int switchIndex = startIndex - 1;
-
-        for (int currentIndex = startIndex; currentIndex < pivotIndex; currentIndex++)
+        
+        while (startIndex < pivotIndex)
         {
-            if (circles[currentIndex].distance < pivotValue)
+            if (circles[startIndex].distance < circles[pivotIndex].distance)
+            {
+                switchIndex++;
+                (circles[switchIndex], circles[startIndex]) = (circles[startIndex], circles[switchIndex]);
+            }
+            startIndex++;
+        }
+        
+        /*
+        int currentIndex = startIndex;
+        while (currentIndex < pivotIndex)
+        {
+            if (circles[currentIndex].distance < circles[pivotIndex].distance)
             {
                 switchIndex++;
                 (circles[switchIndex], circles[currentIndex]) = (circles[currentIndex], circles[switchIndex]);
             }
+            currentIndex++;
         }
+        */
         (circles[switchIndex+1], circles[pivotIndex]) = (circles[pivotIndex], circles[switchIndex+1]);
         return switchIndex + 1;
     }

@@ -5,39 +5,74 @@ public class CircleManager : MonoBehaviour
 {
     [SerializeField] CircleMovement circlePrefab;
     [SerializeField] private Transform patientZero;
-    private List<CircleMovement> circles;
     private const int SpawnAmount = 100;
     private float spawnTime;
+    private List<double> milliseconds;
+    private CircleMovement[] circlesArray;
+    private int circleCounter;
+    
     
     void Start()
     {
-        circles = new List<CircleMovement>();
         spawnTime = 5;
+        circlesArray = new CircleMovement[10000];
+        milliseconds = new List<double>();
     }
     
     void Update()
     {
         spawnTime += Time.deltaTime;
-        for (int i = 0; i < circles.Count; i++)
+        for (int i = 0; i < circleCounter; i++)
         {
-            circles[i].UpdateDistance(patientZero);
+            circlesArray[i].UpdateDistance(patientZero);
         }
         double start = Time.realtimeSinceStartupAsDouble;
-        Algorithm.StartAlgorithm(circles);
+        Algorithm.StartAlgorithm(circlesArray, circleCounter);
         double end = Time.realtimeSinceStartupAsDouble;
         double duration = (end - start) * 1000;
+        milliseconds.Add(duration);
+        
         if (spawnTime < 5) return;
-        Debug.Log("Sort Time: " + duration);
+        double averageTime = AverageTime();
+        Debug.Log("Sort Time: " + averageTime);
         spawnTime = 0;
         Spawn();
     }
-
+    double AverageTime()
+    {
+        double sum = 0;
+        int amount = milliseconds.Count;
+        for (int i = 0; i < amount; i++)
+        {
+            sum += milliseconds[i];
+        }
+        milliseconds.Clear();
+        return sum / amount;
+    }
     void Spawn()
     {
-        for (int i = 0; i < SpawnAmount; i++)
+        CheckArrayCapacity();
+        
+        int counter = 0;
+        while (counter < SpawnAmount)
         {
-            circles.Add(Instantiate(circlePrefab));
-            circles[i].UpdateDistance(patientZero);
+            circlesArray[circleCounter] = Instantiate(circlePrefab);
+            circleCounter++;
+            counter++;
         }
+    }
+    void CheckArrayCapacity()
+    {
+        if (circlesArray.Length > circleCounter) return;
+        int newCapacity = circleCounter + 1000;
+        CircleMovement[] newArray = new CircleMovement[newCapacity];
+            
+        int counter = 0;
+        while (counter < circleCounter)
+        {
+            newArray[counter] = circlesArray[counter];
+            counter++;
+        }
+        circlesArray = newArray;
     }
 }

@@ -6,5 +6,4 @@ public class QuickSort : MonoBehaviour
     {
         Algorithm.sortingMethod = SortingMethod.QuickSort;
     }
-    
 }

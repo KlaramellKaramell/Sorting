@@ -31,6 +31,7 @@ public class CircleManager : MonoBehaviour
         double end = Time.realtimeSinceStartupAsDouble;
         double duration = (end - start) * 1000;
         milliseconds.Add(duration);
+        ChangeColor(circlesArray, circleCounter);
         
         if (spawnTime < 5) return;
         double averageTime = AverageTime();
@@ -74,5 +75,21 @@ public class CircleManager : MonoBehaviour
             counter++;
         }
         circlesArray = newArray;
+    }
+    private static void ChangeColor(CircleMovement[] circles, int counter)
+    {
+        int index = 0;
+        while (index < counter)
+        {
+            while (index < counter / 2)
+            {
+                Debug.Log("grey");
+                circles[index].spriteRenderer.color = Color.gray;
+                index++;
+            }
+            Debug.Log("white");
+            circles[index].spriteRenderer.color = Color.white;
+            index++;
+        }
     }
 }

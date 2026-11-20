@@ -1,5 +1,7 @@
+using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
+using System.IO;
 
 public class CircleManager : MonoBehaviour
 {
@@ -8,8 +10,10 @@ public class CircleManager : MonoBehaviour
     private const int SpawnAmount = 100;
     private float spawnTime;
     private List<double> milliseconds;
+    private List<double> timeKeeper;
     private CircleMovement[] circlesArray;
-    private int circleCounter;
+    [SerializeField] private int circleCounter;
+    private string fileName = "C:\\Users\\floer\\OneDrive\\Dokument\\GitHub\\Sorting\\Assets\\ExperimentResultat.txt";
     
     
     void Start()
@@ -17,6 +21,7 @@ public class CircleManager : MonoBehaviour
         spawnTime = 5;
         circlesArray = new CircleMovement[10000];
         milliseconds = new List<double>();
+        timeKeeper = new List<double>();
     }
     
     void Update()
@@ -34,12 +39,14 @@ public class CircleManager : MonoBehaviour
         ChangeColor(circlesArray, circleCounter);
         
         if (spawnTime < 5) return;
-        double averageTime = AverageTime();
-        Debug.Log("Sort Time: " + averageTime);
         spawnTime = 0;
+        //timeKeeper.Add(circleCounter);
+        AverageTime();
+        PrintResults();
         Spawn();
     }
-    double AverageTime()
+    
+    void AverageTime()
     {
         double sum = 0;
         int amount = milliseconds.Count;
@@ -48,8 +55,25 @@ public class CircleManager : MonoBehaviour
             sum += milliseconds[i];
         }
         milliseconds.Clear();
-        return sum / amount;
+        double averageTime = sum / amount;
+        timeKeeper.Add(averageTime);
     }
+    
+    private void PrintResults()
+    {
+        using StreamWriter streamWriter = new StreamWriter(fileName);
+        streamWriter.WriteLine(Algorithm.sortingMethod + ": ");
+        for(int i = 0; i < timeKeeper.Count; i++)
+        {
+            if (i > 201)
+            {
+                break;
+            }
+            streamWriter.Write(timeKeeper[i]);
+            streamWriter.WriteLine();
+        }
+    }
+    
     void Spawn()
     {
         CheckArrayCapacity();
@@ -83,13 +107,13 @@ public class CircleManager : MonoBehaviour
         {
             while (index < counter / 2)
             {
-                Debug.Log("grey");
                 circles[index].spriteRenderer.color = Color.gray;
                 index++;
             }
-            Debug.Log("white");
             circles[index].spriteRenderer.color = Color.white;
             index++;
         }
     }
 }
+
+

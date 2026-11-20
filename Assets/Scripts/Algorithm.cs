@@ -34,15 +34,16 @@ public class Algorithm : MonoBehaviour
 
     private static void MergeSort(CircleMovement[] circles, int counter)
     {
+        //ca 5 millisekunder
         if (counter > 1)
         {
             int leftAmount = counter / 2;
             int rightAmount = counter - leftAmount;
             CircleMovement[] leftArray = SplitLeft(circles, leftAmount);
-            CircleMovement[] rightArray = SplitRight(circles, rightAmount);
+            CircleMovement[] rightArray = SplitRight(circles, leftAmount, rightAmount);
             MergeSort(leftArray, leftAmount);
             MergeSort(rightArray, rightAmount);
-            Merge(leftArray, rightArray, circles);
+            Merge(leftArray, rightArray, circles, counter);
         }
     }
 
@@ -55,21 +56,21 @@ public class Algorithm : MonoBehaviour
         }
         return leftArray;
     }
-    private static CircleMovement[] SplitRight(CircleMovement[] circles, int amount)
+    private static CircleMovement[] SplitRight(CircleMovement[] circles, int leftAmount, int amount)
     {
         CircleMovement[] rightArray = new CircleMovement[amount];
         for (int i = 0; i < amount; i++)
         {
-            rightArray[i] = circles[i];
+            rightArray[i] = circles[leftAmount+i];
         }
         return rightArray;
     }
 
-    private static void Merge(CircleMovement[] leftArray, CircleMovement[] rightArray, CircleMovement[] mergeArray)
+    private static void Merge(CircleMovement[] leftArray, CircleMovement[] rightArray, CircleMovement[] mergeArray, int counter)
     {
         int leftCounter = 0;
         int rightCounter = 0;
-        for (int i = 0; i < mergeArray.Length; i++)
+        for (int i = 0; i < counter; i++)
         {
             if (leftCounter < leftArray.Length && rightCounter < rightArray.Length)
             {
@@ -130,6 +131,4 @@ public class Algorithm : MonoBehaviour
         (circles[switchIndex], circles[pivotIndex]) = (circles[pivotIndex], circles[switchIndex]);
         return switchIndex;
     }
-
-    
 }

@@ -9,24 +9,36 @@ public class CircleManager : MonoBehaviour
     [SerializeField] private Transform patientZero;
     private const int SpawnAmount = 100;
     private float spawnTime;
+    private int experimentTimer;
     private List<double> milliseconds;
     private List<double> timeKeeper;
     private CircleMovement[] circlesArray;
+    private List<SortingMethod> sortingMethods;
+    private int sortingMethodIndex;
     [SerializeField] private int circleCounter;
     private string fileName = "C:\\Users\\floer\\OneDrive\\Dokument\\GitHub\\Sorting\\Assets\\ExperimentResultat.txt";
     
     
     void Start()
     {
-        spawnTime = 5;
+        spawnTime = 3;
         circlesArray = new CircleMovement[10000];
+        sortingMethods = new List<SortingMethod>{ SortingMethod.InsertSort,  SortingMethod.MergeSort, SortingMethod.QuickSort };
         milliseconds = new List<double>();
         timeKeeper = new List<double>();
     }
     
     void Update()
     {
-        spawnTime += Time.deltaTime;
+        experimentTimer++;
+        if (experimentTimer >= 150)
+        {
+            sortingMethodIndex = (sortingMethodIndex + 1) % sortingMethods.Count;
+            Algorithm.sortingMethod = sortingMethods[sortingMethodIndex];
+            
+            experimentTimer = 0;
+            spawnTime++;
+        }
         for (int i = 0; i < circleCounter; i++)
         {
             circlesArray[i].UpdateDistance(patientZero);
@@ -35,14 +47,19 @@ public class CircleManager : MonoBehaviour
         Algorithm.StartAlgorithm(circlesArray, circleCounter);
         double end = Time.realtimeSinceStartupAsDouble;
         double duration = (end - start) * 1000;
+        if (duration >= 100)
+        {
+            sortingMethods.Remove(sortingMethods[sortingMethodIndex]);
+            Debug.Log("method too slow");
+        }
         milliseconds.Add(duration);
         ChangeColor(circlesArray, circleCounter);
         
-        if (spawnTime < 5) return;
+        if (spawnTime < 3) return;
         spawnTime = 0;
         //timeKeeper.Add(circleCounter);
         AverageTime();
-        PrintResults();
+        //PrintResults();
         Spawn();
     }
     

@@ -13,6 +13,7 @@ public class Algorithm : MonoBehaviour
 
     public static void StartAlgorithm(CircleMovement[] circles, int counter)
     {
+        Debug.Log(sortingMethod);
         switch (sortingMethod)
         {
             case SortingMethod.InsertSort: InsertSort(circles, counter); break;

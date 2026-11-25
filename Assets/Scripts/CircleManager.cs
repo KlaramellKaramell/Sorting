@@ -1,15 +1,15 @@
-using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
 using System.IO;
+
 
 public class CircleManager : MonoBehaviour
 {
     [SerializeField] CircleMovement circlePrefab;
     [SerializeField] private Transform patientZero;
     private const int SpawnAmount = 100;
-    private float spawnTime;
-    private int experimentTimer;
+    private float spawnTimer;
+    private int switchTimer;
     private List<double> milliseconds;
     private List<double> timeKeeper;
     private CircleMovement[] circlesArray;
@@ -21,7 +21,7 @@ public class CircleManager : MonoBehaviour
     
     void Start()
     {
-        spawnTime = 3;
+        spawnTimer = 3;
         circlesArray = new CircleMovement[10000];
         sortingMethods = new List<SortingMethod>{ SortingMethod.InsertSort,  SortingMethod.MergeSort, SortingMethod.QuickSort };
         milliseconds = new List<double>();
@@ -30,15 +30,7 @@ public class CircleManager : MonoBehaviour
     
     void Update()
     {
-        experimentTimer++;
-        if (experimentTimer >= 150)
-        {
-            sortingMethodIndex = (sortingMethodIndex + 1) % sortingMethods.Count;
-            Algorithm.sortingMethod = sortingMethods[sortingMethodIndex];
-            
-            experimentTimer = 0;
-            spawnTime++;
-        }
+        SwitchAlgorithm();
         for (int i = 0; i < circleCounter; i++)
         {
             circlesArray[i].UpdateDistance(patientZero);
@@ -50,19 +42,29 @@ public class CircleManager : MonoBehaviour
         if (duration >= 100)
         {
             sortingMethods.Remove(sortingMethods[sortingMethodIndex]);
-            Debug.Log("method too slow");
         }
         milliseconds.Add(duration);
         ChangeColor(circlesArray, circleCounter);
         
-        if (spawnTime < 3) return;
-        spawnTime = 0;
-        //timeKeeper.Add(circleCounter);
-        AverageTime();
+        if (spawnTimer < 3) return;
+        spawnTimer = 0;
+        timeKeeper.Add(circleCounter);
+        
         //PrintResults();
         Spawn();
     }
-    
+
+    private void SwitchAlgorithm()
+    { 
+        switchTimer++;
+        if (switchTimer < 150) return;
+        AverageTime();
+        sortingMethodIndex = (sortingMethodIndex + 1) % sortingMethods.Count;
+        Algorithm.sortingMethod = sortingMethods[sortingMethodIndex];
+        switchTimer = 0;
+        spawnTimer++;
+    }
+
     void AverageTime()
     {
         double sum = 0;

@@ -13,7 +13,6 @@ public class Algorithm : MonoBehaviour
 
     public static void StartAlgorithm(CircleMovement[] circles, int counter)
     {
-        Debug.Log(sortingMethod);
         switch (sortingMethod)
         {
             case SortingMethod.InsertSort: InsertSort(circles, counter); break;
@@ -23,7 +22,6 @@ public class Algorithm : MonoBehaviour
     }
     private static void InsertSort(CircleMovement[] circles, int counter)
     {
-        //15-25 millisekunder
         for (int i = 1; i < counter; i++)
         {
             for (int j = i; 0 < j && circles[j].distance < circles[j - 1].distance; j--)
@@ -35,7 +33,6 @@ public class Algorithm : MonoBehaviour
 
     private static void MergeSort(CircleMovement[] circles, int counter)
     {
-        //ca 5 millisekunder
         if (counter > 1)
         {
             int leftAmount = counter / 2;
@@ -100,7 +97,6 @@ public class Algorithm : MonoBehaviour
     }
     private static void QuickSort(CircleMovement[] circles, int low, int high)
     {
-        //4-5 millisekunder
         while (low < high)
         {
             int partitionIndex = RandomPivot(circles, low, high);

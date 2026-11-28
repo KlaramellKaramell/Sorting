@@ -9,12 +9,15 @@ public class CircleMovement : MonoBehaviour
     private Vector2 direction;
     private const float Speed = 5f;
     public float distance;
-    
+
+    void Awake()
+    {
+        spriteRenderer = GetComponent<SpriteRenderer>();
+    }
     void Start()
     {
         direction = Random.insideUnitCircle.normalized * Speed;
         cam = Camera.main;
-        spriteRenderer = GetComponent<SpriteRenderer>();
         screenHeight = cam.orthographicSize - transform.lossyScale.y/2f;
         screenWidth = cam.aspect * cam.orthographicSize - transform.lossyScale.x/2f;
     }

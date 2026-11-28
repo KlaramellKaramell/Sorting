@@ -8,50 +8,75 @@ public class CircleManager : MonoBehaviour
     [SerializeField] CircleMovement circlePrefab;
     [SerializeField] private Transform patientZero;
     private const int SpawnAmount = 100;
-    private float spawnTimer;
+    private int spawnTimer;
+    private int activeAlgorithms;
     private int switchTimer;
     private List<double> milliseconds;
     private List<double> timeKeeper;
+    private List<string> stoppedWorking;
     private CircleMovement[] circlesArray;
     private List<SortingMethod> sortingMethods;
     private int sortingMethodIndex;
     [SerializeField] private int circleCounter;
-    private string fileName = "C:\\Users\\floer\\OneDrive\\Dokument\\GitHub\\Sorting\\Assets\\ExperimentResultat.txt";
     
     
     void Start()
     {
-        spawnTimer = 3;
+        activeAlgorithms = 3;
+        spawnTimer = activeAlgorithms;
         circlesArray = new CircleMovement[10000];
         sortingMethods = new List<SortingMethod>{ SortingMethod.InsertSort,  SortingMethod.MergeSort, SortingMethod.QuickSort };
         milliseconds = new List<double>();
         timeKeeper = new List<double>();
+        stoppedWorking =  new List<string>();
     }
     
-    void Update()
+    void FixedUpdate()
     {
+        if (sortingMethods.Count <= 0 || circleCounter > 10000)
+        {
+            PrintResults();
+            Debug.Log("Results printed. Sorting methods: " + sortingMethods.Count);
+            Application.Quit();
+            return;
+        }
+        
+        if (spawnTimer >= activeAlgorithms)
+        {
+            spawnTimer = 0;
+            Spawn();
+        }
         SwitchAlgorithm();
         for (int i = 0; i < circleCounter; i++)
         {
             circlesArray[i].UpdateDistance(patientZero);
         }
+        RunAlgorithm();
+        ChangeColor(circlesArray, circleCounter);
+    }
+
+    private void RunAlgorithm()
+    {
         double start = Time.realtimeSinceStartupAsDouble;
         Algorithm.StartAlgorithm(circlesArray, circleCounter);
         double end = Time.realtimeSinceStartupAsDouble;
         double duration = (end - start) * 1000;
+        milliseconds.Add(duration);
         if (duration >= 100)
         {
+            milliseconds.Clear();
+            stoppedWorking.Add(sortingMethods[sortingMethodIndex] + " stopped working at " + circleCounter + " entities. ");
             sortingMethods.Remove(sortingMethods[sortingMethodIndex]);
+            activeAlgorithms--;
+            if (sortingMethods.Count == 0) return;
+            if (sortingMethodIndex >= sortingMethods.Count)
+            {
+                sortingMethodIndex = 0;
+                spawnTimer = activeAlgorithms;
+                switchTimer = 0;
+                Algorithm.sortingMethod = sortingMethods[sortingMethodIndex];
+            }
         }
-        milliseconds.Add(duration);
-        ChangeColor(circlesArray, circleCounter);
-        
-        if (spawnTimer < 3) return;
-        spawnTimer = 0;
-        timeKeeper.Add(circleCounter);
-        
-        //PrintResults();
-        Spawn();
     }
 
     private void SwitchAlgorithm()
@@ -77,21 +102,30 @@ public class CircleManager : MonoBehaviour
         double averageTime = sum / amount;
         timeKeeper.Add(averageTime);
     }
-    
+
+   
     private void PrintResults()
     {
-        using StreamWriter streamWriter = new StreamWriter(fileName);
-        streamWriter.WriteLine(Algorithm.sortingMethod + ": ");
-        for(int i = 0; i < timeKeeper.Count; i++)
+        string path = Application.persistentDataPath + "/test.txt";
+        
+        using StreamWriter sw = new StreamWriter(path);
+        for (int i = 0; i < stoppedWorking.Count; i++)
         {
-            if (i > 201)
+            sw.WriteLine(stoppedWorking[i]);
+        }
+        sw.Write("EntityCount InsertSort MergeSort QuickSort");
+        sw.WriteLine();
+        for (int i = 0; i < timeKeeper.Count; i++)
+        {
+            sw.Write(timeKeeper[i]);
+            if (i > 0 && (i + 1) % 4 == 0) 
             {
-                break;
+                sw.WriteLine();
             }
-            streamWriter.Write(timeKeeper[i]);
-            streamWriter.WriteLine();
+            else sw.Write(" ");
         }
     }
+    
     
     void Spawn()
     {
@@ -104,6 +138,7 @@ public class CircleManager : MonoBehaviour
             circleCounter++;
             counter++;
         }
+        timeKeeper.Add(circleCounter);
     }
     void CheckArrayCapacity()
     {

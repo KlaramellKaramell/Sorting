@@ -22,7 +22,7 @@ public class CircleMovement : MonoBehaviour
         screenWidth = cam.aspect * cam.orthographicSize - transform.lossyScale.x/2f;
     }
     
-    void Update()
+    void FixedUpdate()
     {
         Movement();
     }

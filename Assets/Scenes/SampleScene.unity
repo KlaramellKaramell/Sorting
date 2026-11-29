@@ -133,11 +133,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6702410416883571824, guid: b62be9ab9cf69a14bba14d8fb633b131, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.04548
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6702410416883571824, guid: b62be9ab9cf69a14bba14d8fb633b131, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.4399
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6702410416883571824, guid: b62be9ab9cf69a14bba14d8fb633b131, type: 3}
       propertyPath: m_LocalPosition.z
@@ -175,7 +175,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: PatientZero
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 606033227719071341, guid: b62be9ab9cf69a14bba14d8fb633b131, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
